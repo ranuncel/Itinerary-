@@ -1084,11 +1084,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('#sndBtn');if(!b)
 /* FX */
 let FX=LS.get('ds.fx',true);const RMQ=matchMedia('(prefers-reduced-motion: reduce)');
 function fxSet(){document.documentElement.dataset.fx=FX&&!RMQ.matches?'on':'off'}fxSet();
-let FXB=0,FXT=[];/* Regel: höchstens 3 Effekte in 20 s, mindestens 4,5 s Abstand */const fxFree=()=>{const n=Date.now();FXT=FXT.filter(x=>n-x<20000);return n>FXB&&FXT.length<3&&(!FXT.length||n-FXT[FXT.length-1]>4500)};const fxHold=ms=>{FXB=Date.now()+ms};
+let FXB=0,FXT=[];/* Regel: höchstens 4 Effekte in 20 s, mindestens 3 s Abstand */const fxFree=()=>{const n=Date.now();FXT=FXT.filter(x=>n-x<20000);return n>FXB&&FXT.length<4&&(!FXT.length||n-FXT[FXT.length-1]>3000)};const fxHold=ms=>{FXB=Date.now()+ms};
 function fxOn(){return FX&&!RMQ.matches&&document.documentElement.dataset.fam==='rot'&&!document.hidden&&!!AUC&&AUC.C.state==='running'}
 function fxVis(el){const r=el.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth}
 function fxHit(el,cls,ms){el.classList.remove(cls);requestAnimationFrame(()=>{el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),ms)})}
-function fxLoop(fn,min,max,ms=500){const nx=()=>{const r=Math.random();return r<.05?600+Math.random()*1400:r<.45?min+Math.random()*(max-min):r<.8?max*(1+Math.random()*1.5):max*(2.5+Math.random()*4)};const go=()=>setTimeout(()=>{if(fxOn()&&fxFree()){fxHold(ms);fn()}go()},nx());go()}
+function fxLoop(fn,min,max,ms=500){const nx=()=>{const r=Math.random();return r<.1?500+Math.random()*1200:r<.45?min+Math.random()*(max-min):r<.8?max*(1+Math.random()*1.5):max*(2.5+Math.random()*4)};const go=()=>setTimeout(()=>{if(fxOn()&&fxFree()){fxHold(ms);fn()}go()},nx());go()}
 const fxPick=sel=>{const all=[...document.querySelectorAll(sel)].filter(fxVis);return all[Math.floor(Math.random()*all.length)]};
 const FXF=55,rnd=a=>a[Math.floor(Math.random()*a.length)];
 const fxDt=()=>26+Math.random()*74;const fxN=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -1106,21 +1106,21 @@ function fxChar(el,pool){if(el.dataset.busy)return;el.dataset.busy=1;const c=el.
 {const G=['#','*','A','4','X','Z','%','&','0','+','/','=','8','K','$','?','@'];
  const run=()=>{if(!fxOn()||!fxFree()){setTimeout(run,900);return}const c=[...document.querySelectorAll('.ticket .live17 .fc')].find(fxVis);if(!c){setTimeout(run,1500);return}
   const fr=G.map(x=>({x,t:Math.random()<.15?'rotate(180deg)':'none'}));fr.push(null);
-  fxRun(fr,f=>{if(!f){c.classList.remove('sw');c.style.removeProperty('--t');return}c.dataset.x=f.x;c.style.setProperty('--t',f.t);c.style.setProperty('--o',1);c.classList.add('sw')},()=>setTimeout(run,Math.random()<.08?1200+Math.random()*1800:7000+Math.random()*18000),true)};
+  fxRun(fr,f=>{if(!f){c.classList.remove('sw');c.style.removeProperty('--t');return}c.dataset.x=f.x;c.style.setProperty('--t',f.t);c.style.setProperty('--o',1);c.classList.add('sw')},()=>setTimeout(run,Math.random()<.1?1000+Math.random()*1500:4500+Math.random()*11000),true)};
  setTimeout(run,1200)}
 const LGT=['rotate(180deg)','scale(.72) skewX(-16deg)','scaleX(1.45) scaleY(.7)','scaleX(-1)','skewX(18deg) scaleY(1.15)','scale(.85) rotate(180deg)','none'];
 const logoSeq=(lo,hi)=>{const f=[];for(let n=Math.max(2,fxLen());n--;)f.push(Math.random()<.4?{o:lo+Math.random()*lo}:{o:hi*(.6+Math.random()*.4),t:rnd(LGT)});f.push(null);return f};
-fxLoop(()=>{const c=fxPick('.ticket .tk-title > .fc');if(c)fxChar(c,['X','Z','A','E','O','K','#','Y'])},5000,11000,700);
-fxLoop(()=>{const c=fxPick('.ticket .tk-set .fd');if(c&&/\d/.test(c.dataset.c))fxChar(c,['0','1','3','5','7','8'])},10000,20000,700);
+fxLoop(()=>{const c=fxPick('.ticket .tk-title > .fc');if(c)fxChar(c,['X','Z','A','E','O','K','#','Y'])},2800,6500,700);
+fxLoop(()=>{const c=fxPick('.ticket .tk-set .fd');if(c&&/\d/.test(c.dataset.c))fxChar(c,['0','1','3','5','7','8'])},6000,13000,700);
 fxLoop(()=>{const tk=[...document.querySelectorAll('.ticket')].find(fxVis);if(!tk||tk.dataset.busy)return;tk.dataset.busy=1;
- fxSeq(logoSeq(.05,.8),f=>{if(!f){tk.style.removeProperty('--lt');tk.style.removeProperty('--lo');return}tk.style.setProperty('--lt',f.t||'none');tk.style.setProperty('--lo',f.o)},()=>delete tk.dataset.busy)},11000,22000,800);
+ fxSeq(logoSeq(.05,.8),f=>{if(!f){tk.style.removeProperty('--lt');tk.style.removeProperty('--lo');return}tk.style.setProperty('--lt',f.t||'none');tk.style.setProperty('--lo',f.o)},()=>delete tk.dataset.busy)},7000,15000,800);
 // Hintergrund: im Glitch blitzen ROTTEN, Stern und 44 durch – stehen bleibt nur 44 oder Stern
 {const M={rot:['--m-rot',2.3],star:['--m-star',1],f44:['--m-44',1.2]};let rest=Math.random()<.5?'f44':'star';
  const setM=(v,k)=>{v.style.setProperty('--m',`var(${M[k][0]})`);v.style.setProperty('--ar',M[k][1])};
  {const v=document.querySelector('.fxv');if(v)setM(v,rest)}
  fxLoop(()=>{const v=document.querySelector('.fxv');if(!v||v.dataset.busy)return;v.dataset.busy=1;const next=rest==='f44'?'star':'f44';
   const fr=logoSeq(.015,.14);fr.pop();fr.forEach(f=>f.k=rnd(['rot','star','f44']));fr.push({o:.06,k:next},null);
-  fxSeq(fr,f=>{if(!f){v.style.removeProperty('--go');v.style.removeProperty('--gt');setM(v,next);rest=next;return}setM(v,f.k);v.style.setProperty('--go',f.o);v.style.setProperty('--gt',f.t||'')},()=>delete v.dataset.busy)},18000,34000,900)}
+  fxSeq(fr,f=>{if(!f){v.style.removeProperty('--go');v.style.removeProperty('--gt');setM(v,next);rest=next;return}setM(v,f.k);v.style.setProperty('--go',f.o);v.style.setProperty('--gt',f.t||'')},()=>delete v.dataset.busy)},12000,24000,900)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fxtoggle]');if(!b)return;FX=!FX;LS.set('ds.fx',FX);fxSet();const sv=b.querySelector('.sv');if(sv)sv.textContent=FX?t('An'):t('Aus')});
 
 function render(){
