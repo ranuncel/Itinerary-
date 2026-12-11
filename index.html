@@ -1023,7 +1023,7 @@ function auArc(C,ctx,t0){const R=Math.random,up=50+R()*40,hold=8+R()*12,down=25+
 function auTension(ctx,t){const a=ctx.arc;for(let i=a.length-1;i>0;i--){if(t>=a[i-1][0]&&t<=a[i][0]){const[x0,y0]=a[i-1],[x1,y1]=a[i];return x1>x0?y0+(y1-y0)*(t-x0)/(x1-x0):y1}}return 0}
 function auEvents(C,master,ctx,t0,t1){const R=Math.random;let t=t0;
  while(t<t1){const tn=ctx.arc?auTension(ctx,t):0;t+=(4+R()*9)*(1.6-tn*.9);const k=R();
-  if(k<.16){const r=R();auGlitch(C,master,ctx,r<.5?.07+R()*.16:r<.8?.3+R()*.5:1+R()*1.3,R()<.5,t)}
+  if(k<.16){/* keine Glitch-Geräusche ohne Bild */}
   else if(k<.45){// Störgeräusch: gestotterter Rausch-Burst
    const src=C.createBufferSource();src.buffer=ctx.nb;src.playbackRate.value=.5+R()*1.8;const bp=C.createBiquadFilter();bp.type='bandpass';bp.frequency.value=500+R()*5000;bp.Q.value=3+R()*10;const g=C.createGain();g.gain.value=0;
    src.connect(bp).connect(g);g.connect(master);g.connect(ctx.rv);const n=2+Math.floor(R()*6),v=.05+R()*.09;let s=t;
@@ -1076,7 +1076,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#sndBtn');if(!b)
 /* FX */
 let FX=LS.get('ds.fx',true);const RMQ=matchMedia('(prefers-reduced-motion: reduce)');
 function fxSet(){document.documentElement.dataset.fx=FX&&!RMQ.matches?'on':'off'}fxSet();
-let FXB=0;const fxFree=()=>Date.now()>FXB;const fxHold=ms=>{FXB=Date.now()+ms};
+let FXB=0,FXT=[];/* Regel: höchstens 2 Effekte in 20 s, mindestens 7 s Abstand */const fxFree=()=>{const n=Date.now();FXT=FXT.filter(x=>n-x<20000);return n>FXB&&FXT.length<2&&(!FXT.length||n-FXT[FXT.length-1]>7000)};const fxHold=ms=>{FXB=Date.now()+ms};
 function fxOn(){return FX&&!RMQ.matches&&document.documentElement.dataset.fam==='rot'&&!document.hidden&&!!AUC&&AUC.C.state==='running'}
 function fxVis(el){const r=el.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth}
 function fxHit(el,cls,ms){el.classList.remove(cls);requestAnimationFrame(()=>{el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),ms)})}
@@ -1087,7 +1087,7 @@ const fxDt=()=>26+Math.random()*74;const fxN=(a,b)=>a+Math.floor(Math.random()*(
 // Länge einer Sequenz: kurz / mittel / lang (Frames)
 const fxLen=()=>{const r=Math.random();return r<.5?fxN(1,4):r<.8?fxN(5,10):fxN(14,26)};
 // Bild + Ton nach EINEM Zeitplan: Frames zu absoluten Zeitpunkten, Ton exakt gleich lang
-function fxRun(frames,apply,done,bright){const dts=frames.map(()=>fxDt());const total=dts.slice(0,-1).reduce((a,b)=>a+b,0);
+function fxRun(frames,apply,done,bright){FXT.push(Date.now());const dts=frames.map(()=>fxDt());const total=dts.slice(0,-1).reduce((a,b)=>a+b,0);
  let lag=0;if(AUC&&AUC.C.state==='running'){lag=((AUC.C.outputLatency||0)+(AUC.C.baseLatency||0))*1000;auG(total/1000,bright)}
  fxHold(total+lag+250);const t0=performance.now()+lag,at=[];let acc=0;dts.forEach(d=>{at.push(acc);acc+=d});let i=0;
  const tick=now=>{while(i<frames.length&&now-t0>=at[i])apply(frames[i++]);if(i<frames.length)requestAnimationFrame(tick);else done&&done()};requestAnimationFrame(tick);return total}
