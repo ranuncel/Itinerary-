@@ -612,6 +612,17 @@ body.artist .calrow .btn+.btn{display:none}
 .pastfold>summary::-webkit-details-marker{display:none}.pastfold>summary::before{content:"›";display:inline-block;margin-right:2px;transition:transform .2s}.pastfold[open]>summary::before{transform:rotate(90deg)}
 .pastfold>summary span{flex:1}.pastfold>summary em{font-style:normal;font-size:12px;background:var(--card2);padding:2px 8px;border-radius:99px}
 .pastfold>.tl{margin-top:8px;opacity:.75}
+/* POLITUR – gleiches System, nur aufgeräumt */
+@media(max-width:959px){#app [data-tab]{padding-bottom:calc(260px + env(safe-area-inset-bottom,0px))}}
+/* Set-Zeit: Beginn groß, Ende klein daneben – passt immer in die Karte */
+.tk-set .v span:not(.fd),.tk-set .v span:not(.fd)~.fd{font-size:.4em;line-height:1;color:var(--tkdim,rgba(255,255,255,.4))}
+.tk-set .v span:not(.fd){margin:0 .1em 0 .15em}
+:root[data-fam=rot] .tk-set .v{font-size:min(clamp(88px,22vw,140px),calc(100cqw / 3.6));max-width:100%}
+/* Tipp-Flächen mindestens 44 px */
+.tk-arr{width:44px;height:44px}
+.tkb{min-height:36px}
+/* Kontakte: Avatar oben an der Zeile statt mittig im hohen Block */
+.prow>.av{align-self:start;margin-top:2px}
 </style>
 
 <div class="fxbg" aria-hidden="true"><i class="fxv"></i></div>
