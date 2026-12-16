@@ -623,6 +623,39 @@ body.artist .calrow .btn+.btn{display:none}
 .tkb{min-height:36px}
 /* Kontakte: Avatar oben an der Zeile statt mittig im hohen Block */
 .prow>.av{align-self:start;margin-top:2px}
+
+/* ═══ ROTTEN2 – Experimente ═══ */
+/* 1 POSTER: Stadt als Plakat-Schriftzug, darf über den Rand laufen */
+.tk-city{font-family:Geist,system-ui,sans-serif;font-weight:800;text-transform:uppercase;white-space:nowrap;line-height:.82;letter-spacing:-.06em;font-size:clamp(26px,calc(94cqw / (var(--c) * .66)),150px);margin:30px 0 0 -.05em;color:var(--tkink,#fff)}
+.tk-facts div b{font-family:Geist,system-ui,sans-serif;text-transform:none;letter-spacing:0;font-size:15px}
+:root[data-fam=rot] .tk-title{margin-top:14px;font-size:min(30px,calc(100cqw / (var(--n,16) * .45)))}
+.tk-top>span:first-child,.tk-set .l,.tk-facts div,.sech span{font-family:"Geist Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em;font-size:11px}
+/* 3 LIVE-PILLE: bleibt oben, sobald das Ticket aus dem Blick ist */
+.livepill{position:fixed;z-index:40;left:50%;top:calc(env(safe-area-inset-top,0px) + 58px);transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 12px;border-radius:999px;background:#050606;color:#ebe7e0;box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 0 0 1px rgba(235,231,224,.12);font:500 13px/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;cursor:pointer;border:0}
+.livepill i{width:7px;height:7px;border-radius:50%;background:var(--live,#ff5a1f);flex:none}
+.livepill b{color:var(--live,#ff5a1f);font-weight:500}
+.livepill.past{color:#8f8a83}.livepill.past i{background:#5c5853}
+@media(prefers-reduced-motion:no-preference){.livepill{animation:lpin .3s cubic-bezier(.2,.8,.2,1)}.livepill.on i{animation:pulse 1.8s ease-in-out infinite}@keyframes lpin{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}}
+/* 4 SUCHE ÜBER ALLES */
+.srchbtn{background:var(--card2)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--line)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.cmdk{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:grid;align-items:start;justify-items:center;padding:calc(env(safe-area-inset-top,0px) + 10px) 10px 10px}
+.cmdk[hidden]{display:none}
+.cmdk-in{width:min(640px,100%);max-height:calc(100svh - 20px - env(safe-area-inset-top,0px));display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--card);border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.5),inset 0 0 0 1px var(--line);overflow:hidden}
+.cmdk-f{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 8px 6px 16px;border-bottom:1px solid var(--line)}
+.cmdk-f svg{width:20px;height:20px;color:var(--mute)}
+.cmdk-f input{border:0;background:none;outline:none;font:500 17px/1.3 Geist,system-ui,sans-serif;color:var(--ink);min-height:48px;padding:0}
+.cmdk-x{border:0;background:none;color:var(--mute);font:600 14px Geist,sans-serif;min-height:44px;padding:0 10px;cursor:pointer}
+.cmdk-r{overflow-y:auto;overscroll-behavior:contain;padding:6px 0 10px}
+.cmdk-h{font:500 11px "Geist Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:12px 16px 6px}
+.cmdk-i{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:56px;padding:8px 16px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;text-decoration:none}
+.cmdk-i:hover,.cmdk-i:focus-visible{background:var(--card2);outline:none}
+.cmdk-i .ci{width:36px;height:36px;border-radius:10px;background:var(--card2);display:grid;place-items:center;color:var(--mute)}.cmdk-i .ci svg{width:17px;height:17px}
+.cmdk-i b{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmdk-i small{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmdk-i em{font:500 12px "Geist Mono",monospace;font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.cmdk-i mark{background:none;color:var(--live,#ff5a1f)}
+.cmdk-e{padding:28px 16px;color:var(--mute);font-size:14px;text-align:center}
 </style>
 
 <div class="fxbg" aria-hidden="true"><i class="fxv"></i></div>
@@ -630,10 +663,15 @@ body.artist .calrow .btn+.btn{display:none}
   <div class="wrap topin">
     <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></div>
     <button class="daypick" id="dayBtn" type="button" aria-label="Tag wählen"></button><nav class="shows" id="shows" aria-label="Shows"></nav>
+    <button class="iconbtn srchbtn" id="srchBtn" type="button" aria-label="Alles durchsuchen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
     <button class="iconbtn" id="addBtn" type="button" aria-label="Itinerary einfügen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   </div>
 </claude-header>
 
+<div class="livepill" id="livePill" hidden role="status" aria-live="polite"><i></i><span id="lpTxt"></span></div>
+<div class="cmdk" id="cmdk" hidden><div class="cmdk-in" role="dialog" aria-label="Suche">
+<label class="cmdk-f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="sr">Suchbegriff</span><input id="cmdkIn" type="search" placeholder="Kontakt, Hotel, Buchungscode …" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="cmdk-x" id="cmdkX">Fertig</button></label>
+<div class="cmdk-r" id="cmdkR"></div></div></div>
 <main class="pad"><div class="wrap" id="app"><div class="empty"><div class="big">Lädt …</div></div></div></main>
 
 <button class="sndbtn fbbtn" id="fbBtn" type="button" aria-label="Notiz für Claude"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>
@@ -1000,7 +1038,7 @@ function tkCard(s,now){now=nowFor(s);const tzn=tzNote(s);const setS=D(s.set&&s.s
  const cd=live?'Läuft gerade':setMins==null?'':setMins<0?'Vorbei':relTime(setMins).replace(/^in /,'');
  const facts=[['Doors',s.doors&&s.doors.open?hm(D(s.doors.open))+(s.doors.close?'–'+hm(D(s.doors.close)):''):''],['Floor',s.stage],['Kapazität',s.capacity],['Soundcheck',s.tech&&s.tech.soundcheck]].filter(f=>f[1]);
  return `<div class="ticket"><div class="tk-top"><span>${esc(dlong(D(s.date)))}${s.event?' · '+esc(s.event):''}</span>${cd?`<span class="live"><i></i>${live?'Live':setMins<0?'Vorbei':'Set in '+esc(cd)}</span>`:''}</div>
-  <div class="tk-title" data-notr style="--n:${Math.max(8,((s.artist||'')+' @ '+(s.venue&&s.venue.name||'')).length)}">${fxs(s.artist||'')} <em class="live17">${fxs('@')}</em> ${fxs(s.venue&&s.venue.name||'')}</div><div class="tk-place">${esc([s.city,s.country].filter(Boolean).join(', '))}${tzn?` <span class="tzc">${esc(tzn)}</span>`:''}</div>
+  <div class="tk-city" aria-hidden="true" style="--c:${Math.max(4,(s.city||'').length)}">${esc(s.city||'')}</div><div class="tk-title" data-notr style="--n:${Math.max(8,((s.artist||'')+' @ '+(s.venue&&s.venue.name||'')).length)}">${fxs(s.artist||'')} <em class="live17">${fxs('@')}</em> ${fxs(s.venue&&s.venue.name||'')}</div><div class="tk-place">${esc([s.city,s.country].filter(Boolean).join(', '))}${tzn?` <span class="tzc">${esc(tzn)}</span>`:''}</div>
   <div class="tk-row"><div class="tk-set"><div class="l">${esc(dshort(setS))} · Set${s.set&&s.set.type?' · '+esc(s.set.type):''}${s.set&&s.set.duration?' · '+esc(s.set.duration):''}</div><div class="v num" data-notr>${fxs(hm(setS)||'—','fd')}${setE?`<span>–</span>${fxs(hm(setE),'fd')}`:''}</div></div></div>
   ${facts.length?`<div class="perf"></div><div class="tk-facts">${facts.map(f=>`<div>${esc(f[0])}<b>${esc(f[1])}</b></div>`).join('')}</div>`:''}</div>`}
 
@@ -1718,6 +1756,60 @@ async function fbSend(){const btn=document.querySelector('[data-fb=send]');btn.d
 document.addEventListener('click',e=>{if(e.target.closest('#fbBtn')){fbOpen();return}const f=e.target.closest('[data-fb]');if(!f)return;const k=f.dataset.fb;
  if(k==='note'){const n=$('#fbNote');n.hidden=!n.hidden;if(!n.hidden)n.focus()}else if(k==='close')$('#fbo').hidden=true;else if(k==='undo'){fbStrokes.pop();fbDraw()}else if(k==='clear'){fbStrokes=[];fbDraw()}else if(k==='save')fbSave();else if(k==='send')fbSend()});
 
+
+/* ═══ ROTTEN2 – Live-Pille + Suche ═══ */
+(()=>{
+const pill=document.getElementById('livePill'),txt=document.getElementById('lpTxt');
+const activeTab=()=>{const b=document.querySelector('[data-tab-btn][aria-pressed=true]');return b?b.dataset.tabBtn:'heute'};
+function lpUpdate(){try{
+ const s=shows.find(x=>x.id===cur);if(!s||!s.set||!s.set.start){pill.hidden=true;return}
+ const now=nowFor(s),a=D(s.set.start),e=D(s.set.end);const mins=Math.round((a-now)/6e4);const live=e&&now>=a&&now<e;const past=!live&&(e?now>=e:mins<0);
+ let vis=true;
+ if(matchMedia('(min-width:960px)').matches)vis=false;
+ else if(activeTab()==='heute'){const tk=document.querySelector('#app [data-tab=heute] .ticket');if(tk){const r=tk.getBoundingClientRect();vis=r.bottom<90}}
+ if(document.querySelector('.sheet:not([hidden]),#cmdk:not([hidden])'))vis=false;
+ if(!vis||past){pill.hidden=true;return}
+ const city=esc((s.city||'').toUpperCase());
+ txt.innerHTML=live?`<b>Live</b> · ${city} · bis ${hm(e)}`:past?`${city} · Set ${hm(a)} · vorbei`:`${city} · Set ${hm(a)} · <b>${esc(relTime(mins))}</b>`;
+ pill.classList.toggle('past',past);pill.classList.toggle('on',live);pill.hidden=false}catch(err){pill.hidden=true}}
+setInterval(lpUpdate,1000);document.addEventListener('scroll',()=>requestAnimationFrame(lpUpdate),true);addEventListener('resize',lpUpdate);
+pill.addEventListener('click',()=>{const b=document.querySelector('[data-tab-btn=heute]');if(b&&activeTab()!=='heute')b.click();const p=document.querySelector('#app [data-tab=heute]');if(p)p.scrollTo({top:0,behavior:'smooth'})});
+
+const ov=document.getElementById('cmdk'),inp=document.getElementById('cmdkIn'),res=document.getElementById('cmdkR');
+const I={user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',
+ bed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.6"/></svg>',
+ pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+ go:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h14M13 6l6 6-6 6"/></svg>',
+ note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 4h9l4 4v12H6zM9 12h7M9 16h5"/></svg>'};
+function index(){const out=[];const seen={};
+ (shows||[]).forEach(s=>{const where=[s.city,dshort?dshort(D(s.date)):s.date].filter(Boolean).join(' · ');
+  (s.contacts||[]).forEach(c=>{const k=(c.name||'')+'|'+(c.phone||'');if(seen[k]){if(c.role&&!seen[k].roles.includes(c.role))seen[k].roles.push(c.role);return}
+   seen[k]={g:'Kontakte',ic:'user',t:c.name||c.phone,roles:c.role?[c.role]:[],phone:c.phone||'',mail:c.email||'',where};out.push(seen[k])});
+  if(s.venue&&s.venue.name)out.push({g:'Venues',ic:'pin',t:s.venue.name,sub:s.venue.address||'',where,copy:s.venue.address||s.venue.name});
+  (s.hotels||[]).forEach(o=>{if(!o||!o.name||seen['h|'+o.name+o.address])return;seen['h|'+o.name+o.address]=1;out.push({g:'Hotels',ic:'bed',t:o.name,sub:[o.address,o.checkin?'Check-in '+hm(D(o.checkin)):''].filter(Boolean).join(' · '),where,copy:o.address||o.name,code:o.reservation||o.booking||o.confirmation||''})});
+  (s.legs||[]).forEach(l=>{const d=l.driver;if(d&&d.name){const k=d.name+'|'+(d.phone||'');if(seen[k]){if(!seen[k].roles.includes('Fahrer'))seen[k].roles.push('Fahrer')}else{seen[k]={g:'Kontakte',ic:'user',t:d.name,roles:['Fahrer'],phone:String(d.phone||'').split('/')[0].trim(),mail:'',where};out.push(seen[k])}}});
+  (s.legs||[]).forEach(l=>out.push({g:'Reisen',ic:'go',t:[l.from,l.to].filter(Boolean).join(' → '),sub:[l.number,l.seat?'Sitz '+l.seat:'',l.start?hm(D(l.start)):''].filter(Boolean).join(' · '),where,code:l.booking||l.eticket||'',copy:l.booking||l.eticket||l.number||''}));
+  (s.notes||[]).forEach(n=>out.push({g:'Notizen',ic:'note',t:n,sub:'',where,copy:n}))});
+ out.forEach(o=>{if(o.roles)o.sub=[o.phone,o.roles.join(', ')].filter(Boolean).join(' · ');o.hay=[o.t,o.sub,o.code,o.where,o.mail].join(' ').toLowerCase()});return out}
+let IDX=[];
+const hl=(s,q)=>{s=esc(s);if(!q)return s;const i=s.toLowerCase().indexOf(esc(q).toLowerCase());return i<0?s:s.slice(0,i)+'<mark>'+s.slice(i,i+esc(q).length)+'</mark>'+s.slice(i+esc(q).length)};
+function draw(){const q=inp.value.trim().toLowerCase();const terms=q.split(/\s+/).filter(Boolean);
+ let L=IDX.filter(o=>terms.every(t=>o.hay.includes(t)));if(!q)L=IDX.filter(o=>o.g==='Kontakte'||o.g==='Hotels').slice(0,12);
+ if(!L.length){res.innerHTML=`<div class="cmdk-e">Nichts gefunden für „${esc(inp.value.trim())}“</div>`;return}
+ const groups={};L.slice(0,60).forEach(o=>(groups[o.g]=groups[o.g]||[]).push(o));
+ res.innerHTML=Object.entries(groups).map(([g,a])=>`<div class="cmdk-h">${esc(g)}</div>`+a.map(o=>{const n=IDX.indexOf(o);
+  const tag=o.phone?'Anrufen':o.code?esc(o.code):'Kopieren';
+  const inner=`<span class="ci">${I[o.ic]}</span><span><b>${hl(o.t,terms[0])}</b><small>${hl(o.sub||o.where,terms[0])}</small></span><em>${tag}</em>`;
+  return o.phone?`<a class="cmdk-i" href="tel:${esc(o.phone.replace(/[^\d+]/g,''))}">${inner}</a>`:`<button type="button" class="cmdk-i" data-ci="${n}">${inner}</button>`}).join('')).join('')}
+function open(){IDX=index();ov.hidden=false;inp.value='';draw();setTimeout(()=>inp.focus(),50)}
+function close(){ov.hidden=true;inp.blur()}
+document.getElementById('srchBtn').addEventListener('click',open);
+document.getElementById('cmdkX').addEventListener('click',close);
+ov.addEventListener('click',e=>{if(e.target===ov){close();return}const b=e.target.closest('[data-ci]');if(!b)return;const o=IDX[+b.dataset.ci];const v=o.code||o.copy||o.t;
+ (navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Kopiert: '+(v.length>40?v.slice(0,40)+'…':v))).catch(()=>toast(v))});
+inp.addEventListener('input',draw);
+addEventListener('keydown',e=>{if(!ov.hidden&&e.key==='Escape'){close();return}if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();ov.hidden?open():close()}});
+})();
 }
 </script>
 
