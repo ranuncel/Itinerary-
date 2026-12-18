@@ -886,7 +886,12 @@ function travellers(s){const set=new Set();(s.legs||[]).forEach(l=>(l.travellers
 
 function items(s){const out=[];
  (s.legs||[]).forEach(l=>{const st=D(l.start);if(!st)return;out.push({t:st,e:D(l.end),k:['train','flight','car','walk'].includes(l.kind)?l.kind:'other',title:`${short(l.from)} → ${short(l.to)}`,who:l.travellers||[],leg:l,ref:'leg:'+(s.legs||[]).indexOf(l)})});
- const hs=new Map();(s.hotels||[]).forEach(h=>{[['checkin','Check-in'],['checkout','Check-out']].forEach(([f,lab])=>{const d=D(h[f]);if(!d)return;const k=f+h.name+d;const o=hs.get(k)||{t:d,k:'hotel',title:`${lab} · ${h.name}`,sub:'',who:[],ref:'hotel:'+s.hotels.indexOf(h)+':'+f};if(h.guest)o.who.push(h.guest);hs.set(k,o)})});out.push(...hs.values());
+ const hs=new Map();(s.hotels||[]).forEach(h=>{[['checkin','Check-in'],['checkout','Check-out']].forEach(([f,lab])=>{const d=D(h[f]);if(!d)return;const k=f+h.name+d;const o=hs.get(k)||{t:d,k:'hotel',title:`${lab} · ${h.name}`,sub:'',who:[],ref:'hotel:'+s.hotels.indexOf(h)+':'+f};if(h.guest)o.who.push(h.guest);if(f==='checkin'){o.hotel=h.name;o.off=d}hs.set(k,o)})});
+ {const words=n=>nrm(n).split(/[^a-z0-9]+/).filter(w=>w.length>3&&!/^(hotel|hostel|apart|aparthotel|airport|the|resort|suites|real)$/.test(w));
+  hs.forEach(o=>{if(!o.off)return;const hw=words(o.hotel);if(!hw.length)return;let arr=null;
+   (s.legs||[]).forEach(l=>{const e=D(l.end)||D(l.start);if(!e)return;if(Math.abs(e-o.off)>20*36e5)return;const tw=words(l.to);if(!hw.some(w=>tw.includes(w)))return;if(o.who.length&&(l.travellers||[]).length&&!(l.travellers||[]).some(x=>o.who.some(y=>nrm(y).includes(nrm(x).split(' ')[0])||nrm(x).includes(nrm(y).split(' ')[0]))))return;if(!arr||e<arr)arr=e});
+   if(arr&&arr>o.off){o.t=new Date(+arr);o.sub=(LANG==='en'?'after arrival · from ':'nach Ankunft · ab ')+hm(o.off)}});}
+ out.push(...hs.values());
  if(s.doors&&D(s.doors.open))out.push({t:D(s.doors.open),e:D(s.doors.close),k:'doors',title:'Doors · '+(s.venue&&s.venue.name||''),sub:s.doors.close?'bis '+hm(D(s.doors.close)):'',who:[],ref:'doors'});
  if(s.set&&D(s.set.start))out.push({t:D(s.set.start),e:D(s.set.end),k:'set',title:`Set ${s.artist||''}`.trim(),sub:['bis '+hm(D(s.set.end)),s.stage,s.set.type].filter(Boolean).join(' · '),who:[],ref:'set'});
  if(s.dinner&&D(s.dinner.time))out.push({t:D(s.dinner.time),k:'food',title:'Dinner',sub:s.dinner.text||'',who:[],ref:'dinner'});
@@ -1209,7 +1214,7 @@ function render(){
  if(!s&&OFFLINE){$('#tabbar').hidden=true;app.innerHTML=`<div class="empty"><div class="big">${t('Noch keine Daten.')}</div><p style="color:var(--mute);margin:0">${t('In der Claude-App: Infos → Offline-App aktualisieren → Code kopieren. Dann hier einfügen.')}</p><button class="btn pri" type="button" data-offin>${t('Daten einfügen')}</button></div>`;return}
  if(!s){$('#tabbar').hidden=true;app.innerHTML=`<div class="empty"><div class="big">Noch keine Show drin.</div><p style="color:var(--mute);margin:0">Itinerary als PDF ablegen oder Text einfügen – der Rest wird sortiert.</p><button class="btn pri" type="button" data-open>Itinerary einfügen</button></div>`;return}
  $('#tabbar').hidden=false;
- const its=items(s);const now=nowFor(s);const nextI=its.findIndex(i=>+(i.e||i.t)>+now&&(!meName()||!i.leg||i.who.some(isMe)));const nx=its[nextI];
+ const its=items(s);const now=nowFor(s);const nextI=its.findIndex(i=>+(i.e||i.t)>+now&&(!meName()||!i.who.length||i.who.some(isMe)));const nx=its[nextI];
  const setS=D(s.set&&s.set.start),setE=D(s.set&&s.set.end);const people=allPeople(s);const trav=travellers(s);
  const setMins=setS?Math.round((setS-now)/6e4):null;const live=setS&&now>=setS&&setE&&now<setE;
  const cd=live?'Läuft gerade':setMins==null?'':setMins<0?'Vorbei':relTime(setMins).replace(/^in /,'');
