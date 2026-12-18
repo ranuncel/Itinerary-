@@ -1214,7 +1214,7 @@ function render(){
  if(!s&&OFFLINE){$('#tabbar').hidden=true;app.innerHTML=`<div class="empty"><div class="big">${t('Noch keine Daten.')}</div><p style="color:var(--mute);margin:0">${t('In der Claude-App: Infos → Offline-App aktualisieren → Code kopieren. Dann hier einfügen.')}</p><button class="btn pri" type="button" data-offin>${t('Daten einfügen')}</button></div>`;return}
  if(!s){$('#tabbar').hidden=true;app.innerHTML=`<div class="empty"><div class="big">Noch keine Show drin.</div><p style="color:var(--mute);margin:0">Itinerary als PDF ablegen oder Text einfügen – der Rest wird sortiert.</p><button class="btn pri" type="button" data-open>Itinerary einfügen</button></div>`;return}
  $('#tabbar').hidden=false;
- const its=items(s);const now=nowFor(s);const nextI=its.findIndex(i=>+(i.e||i.t)>+now&&(!meName()||!i.who.length||i.who.some(isMe)));const nx=its[nextI];
+ const its=items(s);const now=nowFor(s);const nextI=its.findIndex(i=>+(i.e||i.t)>+now&&!((onlyMine||ARTIST)&&meName()&&pinfo(i).other));const nx=its[nextI];
  const setS=D(s.set&&s.set.start),setE=D(s.set&&s.set.end);const people=allPeople(s);const trav=travellers(s);
  const setMins=setS?Math.round((setS-now)/6e4):null;const live=setS&&now>=setS&&setE&&now<setE;
  const cd=live?'Läuft gerade':setMins==null?'':setMins<0?'Vorbei':relTime(setMins).replace(/^in /,'');
