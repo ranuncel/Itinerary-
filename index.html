@@ -1333,7 +1333,7 @@ const reduceMo=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function fade(v){const on=v<.999;document.querySelectorAll(phoneLayout()?'#app [data-tab=heute] .fz':'#app .fz').forEach(el=>{if(!on){el.style.opacity='';el.style.filter='';el.style.transform='';return}
  el.style.opacity=String(Math.max(0,v));if(!reduceMo()){el.style.filter=`blur(${((1-v)*7).toFixed(2)}px)`;el.style.transform=`translateY(${((1-v)*10).toFixed(1)}px)`}})}
 function tkPaint(t){tkRaf=0;const w=slideW(t),x=t.scrollLeft;
- [...t.children].forEach((c,i)=>{const r=Math.min(1,Math.abs((slideX(t,i)-x)/w));const tk=c.firstElementChild;if(tk){tk.style.transform=r>.001?`scale(${1-.06*r})`:'';tk.style.opacity=r>.001?String(1-.35*r):''}});
+ [...t.children].forEach((c,i)=>{const r=Math.min(1,Math.abs((i*w-x)/w));const tk=c.firstElementChild;if(tk){tk.style.transform=r>.001?`scale(${1-.06*r})`:'';tk.style.opacity=r>.001?String(1-.35*r):''}});
  const i=tkIdx(t);document.querySelectorAll('.tk-dots i').forEach((d,j)=>d.classList.toggle('on',j===i));const ar=document.querySelectorAll('.tk-arr');if(ar[0])ar[0].disabled=i<=0;if(ar[1])ar[1].disabled=i>=shows.length-1;
  const d=Math.abs(x-slideX(t,i))/w;fade(1-Math.min(1,d*2));
  const id=shows[i]&&shows[i].id;if(id&&id!==cur){cur=id;LS.set('ds.cur',cur);if(tab!=='heute'){tab='heute';LS.set('ds.tab',tab)}tkMoving=true;render()}}
@@ -1496,11 +1496,12 @@ $('#chatIn').addEventListener('input',()=>{$('#kbHint').hidden=true});$('#chatIn
 /* ===== Zeitzonen ===== */
 const TZC={belgium:'Europe/Brussels',belgien:'Europe/Brussels',belgique:'Europe/Brussels',germany:'Europe/Berlin',deutschland:'Europe/Berlin',switzerland:'Europe/Zurich',schweiz:'Europe/Zurich',netherlands:'Europe/Amsterdam',niederlande:'Europe/Amsterdam',france:'Europe/Paris',frankreich:'Europe/Paris',spain:'Europe/Madrid',spanien:'Europe/Madrid',austria:'Europe/Vienna',österreich:'Europe/Vienna',italy:'Europe/Rome',italien:'Europe/Rome','united kingdom':'Europe/London',uk:'Europe/London',england:'Europe/London',portugal:'Europe/Lisbon',poland:'Europe/Warsaw',polen:'Europe/Warsaw',czechia:'Europe/Prague',denmark:'Europe/Copenhagen',sweden:'Europe/Stockholm',norway:'Europe/Oslo'};
 const DEV_TZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Berlin'}catch(e){return 'Europe/Berlin'}})();
-const validTz=z=>{try{new Intl.DateTimeFormat('en',{timeZone:z});return true}catch(e){return false}};
+const VTZ={};const validTz=z=>{if(z in VTZ)return VTZ[z];try{new Intl.DateTimeFormat('en',{timeZone:z});VTZ[z]=true}catch(e){VTZ[z]=false}return VTZ[z]};
 function tzOf(s){if(!s)return DEV_TZ;if(s.tz&&validTz(s.tz))return s.tz;const c=String(s.city||'')+' '+String(s.venue&&s.venue.address||'');
  if(/los angeles|hollywood|santa monica|california/i.test(c)||/^\s*LA\s*$/.test(String(s.city||'')))return 'America/Los_Angeles';if(/new york|brooklyn/i.test(c))return 'America/New_York';if(/miami/i.test(c))return 'America/New_York';
  return TZC[String(s.country||'').toLowerCase().trim()]||DEV_TZ}
-function partsAt(t,tz){const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date(t));const g=k=>+p.find(x=>x.type===k).value;return {y:g('year'),m:g('month')-1,d:g('day'),h:g('hour')%24,mi:g('minute'),s:g('second')}}
+const DTF={};const dtf=tz=>DTF[tz]||(DTF[tz]=new Intl.DateTimeFormat('en-US',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}));
+function partsAt(t,tz){const p=dtf(tz).formatToParts(new Date(t));const g=k=>+p.find(x=>x.type===k).value;return {y:g('year'),m:g('month')-1,d:g('day'),h:g('hour')%24,mi:g('minute'),s:g('second')}}
 function wallNow(tz){const q=partsAt(Date.now(),tz);return new Date(q.y,q.m,q.d,q.h,q.mi,q.s)}
 const nowFor=s=>wallNow(tzOf(s));
 function toUtc(d,tz){const g=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes());const off=t=>{const q=partsAt(t,tz);return Date.UTC(q.y,q.m,q.d,q.h,q.mi)-t};let t=g-off(g);t=g-off(t);return new Date(t)}
@@ -1629,9 +1630,9 @@ async function exCsv(){const q=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v
  if(downloads){try{await downloads.save({filename:fn,data:blob});return}catch(e){if(e&&/declin|cancel|abort/i.test(String(e.code||e.message||'')))return}}
  try{const f=new File([blob],fn,{type:'text/csv'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:fn});return}}catch(e){if(e&&e.name==='AbortError')return}
  $('#msgSheet').hidden=false;msgP=null;$('#msgTo').innerHTML=`<div class="lg-ic">${ico('list')}</div><div class="n">${esc(fn)}<small>${t('Text markieren und kopieren')}</small></div>`;$('#msgBody').innerHTML=`<div class="edf"><textarea class="offcode" readonly style="height:240px">${esc(csv.slice(1))}</textarea></div>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-exadd],[data-excsv],[data-exdel],[data-excat],[data-advadd],[data-advdel],[data-ics],[data-share]');if(!b)return;const d=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-exadd],[data-excsv],[data-exdel],[data-excat],[data-advadd],[data-advdel],[data-ics]');if(!b)return;const d=b.dataset;
  if(d.exadd!=null)openExp(null);else if(d.excsv!=null)exCsv();else if(d.exdel)exDel(d.exdel);else if(d.excat){if(exDraft){keepEx();exDraft.cat=d.excat;renderExp()}}
- else if(d.advadd!=null)advAdd();else if(d.advdel!=null){e.preventDefault();advDel(+d.advdel)}else if(d.ics!=null)exportIcs(d.ics==='all');else if(d.share!=null)toggleShare()});
+ else if(d.advadd!=null)advAdd();else if(d.advdel!=null){e.preventDefault();advDel(+d.advdel)}else if(d.ics!=null)exportIcs(d.ics==='all');});
 document.addEventListener('click',e=>{if(e.target.closest('[data-exsave]'))exSave()});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='advNew'){e.preventDefault();advAdd()}else if(e.target.id==='advNewG'){e.preventDefault();const b=document.querySelector('[data-advaddg]');if(b)b.click()}});
 
@@ -1653,15 +1654,13 @@ function artistCopy(s){const ap=tpl.artistP||'';const isA=n=>ap&&String(n||'').t
  const contacts=(s.contacts||[]).slice();const g0=gl.shows.length?glFor(s):null;const guestlist=g0?{title:g0.title,name:g0.name,venue:g0.venue,date:g0.date,at:gl.at,guests:g0.guests.map(x=>({first:x.first,last:x.last,cat:x.cat,plus:x.plus,email:x.email,notes:x.notes,sent:sentOf(g0,x)}))}:(s.guestlist||null);
  return {id:s.id,artistName:tpl.artistP||'',artist:s.artist,event:s.event,date:s.date,city:s.city,country:s.country,tz:tzOf(s),venue:s.venue,stage:s.stage,capacity:s.capacity,doors:s.doors,set:s.set,lineup:s.lineup,contacts,hotels,dinner:s.dinner,tech:s.tech,notes:(s.notes||[]).slice(),legs,custom:(s.custom||[]).slice(),guestlist,tmName:tpl.tmP||'',sharedAt:Date.now()}}
 const isShared=id=>!!marks['share|'+id];
-async function toggleShare(){const s=shows.find(x=>x.id===cur);if(!s||!db)return;const on=!isShared(s.id);
- try{if(on)await db.collection('artist').doc(s.id).set({data:artistCopy(s)});else await db.collection('artist').doc(s.id).delete();const m={...marks};if(on)m['share|'+s.id]=true;else delete m['share|'+s.id];marks=m;saveMarks();render();toast(on?t('Für den Artist freigegeben'):t('Freigabe beendet'))}catch(e){toast(t('Freigabe ging nicht: ')+(e.code||''))}}
 function shareCard(s){if(ARTIST)return '';const on=shareOn();const n=shows.filter(x=>isShared(x.id)).length;return `<div class="card"><div class="ic-h"><div class="ico">${ico('users')}</div><div style="flex:1"><div class="ttl">${t('App mit Tim teilen')}</div><div class="ds">${on?t('Geteilt: Tim sieht alle Shows – Ablauf (nur seine Termine), Kontakte, Gästeliste, Infos und seine eigenen Belege. Deine Belege, Advance und Notizen bleiben bei dir.'):t('Aus: Tim sieht gerade keine Show.')}</div></div></div>
  <label class="advi${on?' done':''}" style="margin-top:10px"><input type="checkbox" data-shareall${on?' checked':''}><span>${t('Dauerhaft teilen (alle Shows, auch neue)')}${on?` · ${n}/${shows.length}`:''}</span></label>${on?`<p class="notes" style="font-size:12px;margin:8px 0 0">${t('Tim öffnet einfach den Link, den du ihm über „Teilen“ geschickt hast.')}</p>`:''}</div>`}
 async function refreshShared(s){if(db&&isShared(s.id)){try{await db.collection('artist').doc(s.id).set({data:artistCopy(s)})}catch(e){}}}
 
 /* data */
 (async()=>{try{mcp=window.claude&&window.claude.use?await window.claude.use('mcp'):null}catch(e){mcp=null}if(mcp)glLoad();else render()})();
-setInterval(()=>{if(!sheet.hidden||tkTouch||advEdit||document.querySelector('details[open]'))return;render()},60000);
+setInterval(()=>{if(document.hidden||!sheet.hidden||tkTouch||advEdit||document.querySelector('details[open]'))return;render()},60000);
 const fallback=()=>{expenses=LS.get('ds.exp',[]);setShows(LS.get('ds.shows',[]))};
 let started=false;const timer=setTimeout(()=>{if(!started){started=true;fallback()}},10000);
 (async()=>{try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){db=null}
@@ -1806,7 +1805,7 @@ function lpUpdate(){try{
  const city=esc((s.city||'').toUpperCase());
  txt.innerHTML=live?`<b>Live</b> · ${city} · bis ${hm(e)}`:past?`${city} · Set ${hm(a)} · vorbei`:`${city} · Set ${hm(a)} · <b>${esc(relTime(mins))}</b>`;
  pill.classList.toggle('past',past);pill.classList.toggle('on',live);pill.hidden=false}catch(err){pill.hidden=true}}
-setInterval(lpUpdate,1000);document.addEventListener('scroll',()=>requestAnimationFrame(lpUpdate),true);addEventListener('resize',lpUpdate);
+let lpRaf=0;setInterval(()=>{if(!document.hidden)lpUpdate()},1000);document.addEventListener('scroll',()=>{if(!lpRaf)lpRaf=requestAnimationFrame(()=>{lpRaf=0;lpUpdate()})},{capture:true,passive:true});addEventListener('resize',lpUpdate);
 pill.addEventListener('click',()=>{const b=document.querySelector('[data-tab-btn=heute]');if(b&&activeTab()!=='heute')b.click();const p=document.querySelector('#app [data-tab=heute]');if(p)p.scrollTo({top:0,behavior:'smooth'})});
 
 const ov=document.getElementById('cmdk'),inp=document.getElementById('cmdkIn'),res=document.getElementById('cmdkR');
