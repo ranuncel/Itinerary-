@@ -620,7 +620,7 @@ body.artist .calrow .btn+.btn{display:none}
 /* Set-Zeit: Beginn groß, Ende klein daneben – passt immer in die Karte */
 .tk-set .v span:not(.fd),.tk-set .v span:not(.fd)~.fd{font-size:.4em;line-height:1;color:var(--tkdim,rgba(255,255,255,.4))}
 .tk-set .v span:not(.fd){margin:0 .1em 0 .15em}
-:root[data-fam=rot] .tk-set .v{font-size:min(clamp(88px,22vw,140px),calc(100cqw / 3.6));max-width:100%}
+:root[data-fam=rot] .tk-set .v{font-size:min(clamp(60px,22vw,140px),calc(100cqw / 4.8));max-width:100%}
 /* Tipp-Flächen mindestens 44 px */
 .tk-arr{width:44px;height:44px}
 .tkb{min-height:36px}
@@ -631,7 +631,7 @@ body.artist .calrow .btn+.btn{display:none}
 /* 1 POSTER: Stadt als Plakat-Schriftzug, darf über den Rand laufen */
 .tk-city{font-family:Geist,system-ui,sans-serif;font-weight:800;text-transform:uppercase;white-space:nowrap;line-height:.82;letter-spacing:-.06em;font-size:clamp(26px,calc(94cqw / (var(--c) * .66)),150px);margin:30px 0 0 -.05em;color:var(--tkink,#fff)}
 .tk-facts div b{font-family:Geist,system-ui,sans-serif;text-transform:none;letter-spacing:0;font-size:15px}
-:root[data-fam=rot] .tk-title{margin-top:14px;font-size:min(30px,calc(100cqw / (var(--n,16) * .45)))}
+:root[data-fam=rot] .tk-title{margin-top:14px;font-size:min(30px,calc(100cqw / (var(--n,16) * .64)))}
 .tk-top>span:first-child,.tk-set .l,.tk-facts div,.sech span{font-family:"Geist Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em;font-size:11px}
 /* 3 LIVE-PILLE: bleibt oben, sobald das Ticket aus dem Blick ist */
 .livepill{position:fixed;z-index:40;left:50%;top:calc(env(safe-area-inset-top,0px) + 58px);transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 12px;border-radius:999px;background:#050606;color:#ebe7e0;box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 0 0 1px rgba(235,231,224,.12);font:500 13px/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;cursor:pointer;border:0}
@@ -666,6 +666,14 @@ main.pad{position:relative;z-index:1}
 :root[data-fam=rot] .card,:root[data-fam=rot] .pass,:root[data-fam=rot] .ev,:root[data-fam=rot] .plist,:root[data-fam=rot] .gl,:root[data-fam=rot] .bel-g,:root[data-fam=rot] .setlist,:root[data-fam=rot] .optlist,:root[data-fam=rot] .cpass,:root[data-fam=rot] .warnfold,:root[data-fam=rot] .pastfold>summary{background:var(--glass,var(--card))!important;-webkit-backdrop-filter:blur(var(--gb,7px));backdrop-filter:blur(var(--gb,7px))}
 :root[data-fam=rot] .card .stat,:root[data-fam=rot] .card .plist,:root[data-fam=rot] .card .gl{background:transparent!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 :root[data-fam=rot] .ev.set{-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* MILCHGLAS Bordkarte (dichter) + Abstände auf Heute */
+:root[data-skin=rot]{--tkglass:radial-gradient(90% 60% at 100% 115%,rgba(255,140,90,.16),transparent 70%),radial-gradient(80% 60% at 0% -10%,rgba(143,179,191,.20),transparent 70%),linear-gradient(180deg,rgba(36,48,53,0.80) 0%,rgba(24,30,32,0.80) 60%,rgba(20,21,22,0.80) 100%)}
+:root[data-skin=roas]{--tkglass:radial-gradient(90% 60% at 100% 115%,rgba(196,173,139,.16),transparent 70%),linear-gradient(180deg,rgba(43,38,34,0.80) 0%,rgba(25,23,21,0.80) 60%,rgba(19,18,17,0.80) 100%)}
+:root[data-skin=roco]{--tkglass:radial-gradient(90% 60% at 100% 115%,rgba(255,140,90,.14),transparent 70%),radial-gradient(80% 60% at 0% -10%,rgba(143,179,191,.20),transparent 70%),linear-gradient(180deg,rgba(18,28,33,0.93) 0%,rgba(8,12,15,0.93) 60%,rgba(4,5,6,0.93) 100%)}
+:root[data-skin=ropa]{--tkglass:linear-gradient(180deg,rgba(255,255,255,0.88) 0%,rgba(255,255,255,0.88) 60%,rgba(255,255,255,0.88) 100%)}
+:root[data-fam=rot] .ticket{background:var(--tkglass,var(--tkbg))!important;-webkit-backdrop-filter:blur(20px) saturate(1.1);backdrop-filter:blur(20px) saturate(1.1)}
+@media(max-width:959px){#app .heute{display:grid;gap:12px;align-content:start}#app .heute .side{display:grid;gap:12px;align-content:start}}
 
 </style>
 
@@ -1685,7 +1693,7 @@ let started=false;const timer=setTimeout(()=>{if(!started){started=true;fallback
  db.collection('shows').onSnapshot(snap=>{clearTimeout(timer);started=true;setShows(snap.docs.map(d=>d.data().data).filter(Boolean))},err=>{clearTimeout(timer);if(!started){started=true;db=null;fallback()}else toast('Sync-Fehler: '+(err.code||''))})})();
 
 
-function fitTitles(){if(document.documentElement.dataset.fam!=='rot')return;document.querySelectorAll('.ticket .tk-title').forEach(el=>{el.style.fontSize='';const w=el.clientWidth,s=el.scrollWidth;if(w&&s>w){const f=parseFloat(getComputedStyle(el).fontSize);el.style.fontSize=Math.max(20,Math.floor(f*w/s*0.98))+'px'}})}
+function fitTitles(){if(document.documentElement.dataset.fam!=='rot')return;document.querySelectorAll('.ticket .tk-title').forEach(el=>{el.style.fontSize='';const w=el.clientWidth,s=el.scrollWidth;if(w&&s>w){const f=parseFloat(getComputedStyle(el).fontSize);el.style.fontSize=Math.max(13,Math.floor(f*w/s*0.98))+'px'}})}
 {const r0=render;render=function(){const out=r0.apply(this,arguments);requestAnimationFrame(fitTitles);return out}}
 addEventListener('resize',()=>requestAnimationFrame(fitTitles));if(document.fonts){document.fonts.ready.then(fitTitles);document.fonts.load('40px "Jersey 10"').then(()=>requestAnimationFrame(fitTitles)).catch(()=>{});document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',()=>requestAnimationFrame(fitTitles))}setTimeout(fitTitles,1500);
 
