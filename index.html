@@ -514,7 +514,7 @@ body.artist .calrow .btn+.btn{display:none}
 /* Signal nur für Zeitkritisches */
 :root[data-fam=rot] .next .ic{background:var(--card2);color:var(--ink);box-shadow:none}
 :root[data-fam=rot] .next .when,:root[data-fam=rot] .pass .hd .nx{color:var(--sig)}
-:root[data-fam=rot] .pass.isnext,:root[data-fam=rot] .ev.isnext,:root[data-fam=rot] .cpass.isnext{box-shadow:inset 4px 0 0 var(--sig),inset 0 -3px 0 var(--sig)!important;background:linear-gradient(100deg,color-mix(in srgb,var(--sig) 16%,transparent),color-mix(in srgb,var(--sig) 4%,transparent) 70%),var(--card)!important}
+:root[data-fam=rot] .pass.isnext,:root[data-fam=rot] .ev.isnext,:root[data-fam=rot] .cpass.isnext{box-shadow:inset 4px 0 0 var(--sig),inset 0 -3px 0 var(--sig)!important;background:linear-gradient(100deg,color-mix(in srgb,var(--sig) 16%,transparent),color-mix(in srgb,var(--sig) 4%,transparent) 70%),var(--glass,var(--card))!important}
 :root[data-fam=rot] .ev.set.isnext{background:linear-gradient(100deg,color-mix(in srgb,var(--sig) 22%,var(--ink)),var(--ink) 70%)!important}
 .nowtag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sig);margin-bottom:2px}.ev.set .nowtag{color:var(--sig)}
 :root[data-fam=rot] .seg{background:var(--seg1)}:root[data-fam=rot] .seg.walk{background:var(--seg0)}:root[data-fam=rot] .seg.car{background:var(--seg1)}:root[data-fam=rot] .seg.set{background:var(--sig)}:root[data-fam=rot] .seg.doors{background:var(--card2)}
@@ -659,6 +659,14 @@ body.artist .calrow .btn+.btn{display:none}
 .cmdk-i em{font:500 12px "Geist Mono",monospace;font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
 .cmdk-i mark{background:none;color:var(--live,#ff5a1f)}
 .cmdk-e{padding:28px 16px;color:var(--mute);font-size:14px;text-align:center}
+/* MILCHGLAS: Logo liegt hinter dem Inhalt und ist scharf; Flächen wirken wie Milchglas (gleicher Farbton) */
+.fxbg{z-index:0}
+main.pad{position:relative;z-index:1}
+.fxv{filter:none!important}
+:root[data-fam=rot] .card,:root[data-fam=rot] .pass,:root[data-fam=rot] .ev,:root[data-fam=rot] .plist,:root[data-fam=rot] .gl,:root[data-fam=rot] .bel-g,:root[data-fam=rot] .setlist,:root[data-fam=rot] .optlist,:root[data-fam=rot] .cpass,:root[data-fam=rot] .warnfold,:root[data-fam=rot] .pastfold>summary{background:var(--glass,var(--card))!important;-webkit-backdrop-filter:blur(var(--gb,7px));backdrop-filter:blur(var(--gb,7px))}
+:root[data-fam=rot] .card .stat,:root[data-fam=rot] .card .plist,:root[data-fam=rot] .card .gl{background:transparent!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-fam=rot] .ev.set{-webkit-backdrop-filter:none;backdrop-filter:none}
+
 </style>
 
 <div class="fxbg" aria-hidden="true"><i class="fxv"></i></div>
@@ -1843,6 +1851,14 @@ ov.addEventListener('click',e=>{if(e.target===ov){close();return}const b=e.targe
 inp.addEventListener('input',draw);
 addEventListener('keydown',e=>{if(!ov.hidden&&e.key==='Escape'){close();return}if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();ov.hidden?open():close()}});
 })();
+
+/* MILCHGLAS: Flächenfarbe so durchsichtig rechnen, dass sie über dem Hintergrund genau wie vorher aussieht */
+function glassify(){try{const cs=getComputedStyle(document.documentElement);const el=document.createElement('i');el.style.display='none';document.body.appendChild(el);
+ const rgb=v=>{el.style.color='';el.style.color=v;const m=getComputedStyle(el).color.match(/[\d.]+/g);return m?m.slice(0,3).map(Number):null};
+ const c=rgb(cs.getPropertyValue('--card').trim()),b=rgb(cs.getPropertyValue('--bg').trim());el.remove();if(!c||!b)return;
+ let a=.35;for(let k=0;k<3;k++){if(c[k]>b[k])a=Math.max(a,(c[k]-b[k])/(255-b[k]||1));else if(c[k]<b[k])a=Math.max(a,(b[k]-c[k])/(b[k]||1))}a=Math.min(1,a+.02);
+ const g=c.map((v,k)=>Math.round(Math.max(0,Math.min(255,(v-b[k]*(1-a))/a))));document.documentElement.style.setProperty('--glass',`rgba(${g.join(',')},${a.toFixed(3)})`)}catch(e){}}
+glassify();new MutationObserver(glassify).observe(document.documentElement,{attributes:true,attributeFilter:['data-skin','data-fam']});
 
 }
 </script>
